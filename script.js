@@ -182,6 +182,32 @@ function update(){
     document.getElementById('PP').textContent = 'PP: ' + formatNumber(PP);
     document.getElementById('PrestigeButton').textContent = 'PESTIGE: +' + formatNumber(calculatePP()) + 'PP';
 }
+function saveGame(){
+    const save ={
+        money,PP,base,multiplier,exponencial,
+        upgrades:upgrades.map(u=>({level:u.level,cost:u.cost})),
+        PU:PU.map(u=>({level:u.level,cost:u.cost}))
+    };
+    localStorage.setItem("syriusSave",JSON.stringify(save));
+}
+function loadGame(){
+    const raw = localStorage.getItem("syriusSave");
+    if(!raw) return;
+    try{
+        const save = JSON.parse(raw);
+        money = save.money ?? 0;
+        PP = save.PP ?? 0;
+        base = save.base ?? 1;
+        multiplier = save.multiplier ?? 1;
+        exponencial = save.exponencial ?? 1;
+        save.upgrades?.forEach((u,i)=>{if(upgrades[i]){upgrades[i].level = u.level;upgrades[i].cost = u.cost;}});
+        save.PU?.forEach((u,i)=>{if(PU[i]){PU[i].level = u.level;PU[i].cost = u.cost;}});
+        renderUpgrades();
+        renderPU();
+    }catch(error){
+        console.error("Save loading failed: ",error)
+    }
+}
 renderPU();
 renderUpgrades();
 setInterval(update,100);
